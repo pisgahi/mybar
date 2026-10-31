@@ -36,8 +36,8 @@ GtkWidget *bar_create(GtkApplication *app) {
   gtk_window_set_default_size(GTK_WINDOW(window), -1, 16);
 
   // Temporary test widget
-  // button = gtk_button_new_with_label("MyBar");
-  // gtk_window_set_child(GTK_WINDOW(window), button);
+  button = gtk_button_new_with_label("MyBar");
+  gtk_window_set_child(GTK_WINDOW(window), button);
 
   return window;
 }
