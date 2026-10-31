@@ -1,4 +1,5 @@
 #include "bar.h"
+#include "modules/clock.h"
 #include <gtk4-layer-shell.h>
 
 static void load_css(void) {
@@ -6,7 +7,7 @@ static void load_css(void) {
 
   provider = gtk_css_provider_new();
 
-  gtk_css_provider_load_from_path(provider, "resources/styles.css");
+  gtk_css_provider_load_from_path(provider, "resources/style.css");
 
   gtk_style_context_add_provider_for_display(
       gdk_display_get_default(), GTK_STYLE_PROVIDER(provider),
@@ -18,7 +19,7 @@ static void load_css(void) {
 GtkWidget *bar_create(GtkApplication *app) {
   GtkWidget *window;
   GtkWidget *container;
-  GtkWidget *button;
+  GtkWidget *clock;
 
   window = gtk_application_window_new(app);
 
@@ -47,17 +48,14 @@ GtkWidget *bar_create(GtkApplication *app) {
 
   // Configure window
   gtk_window_set_title(GTK_WINDOW(window), "MyBar");
-  gtk_window_set_default_size(GTK_WINDOW(window), -1, 24);
+  gtk_window_set_default_size(GTK_WINDOW(window), -1, 16);
 
   // Main container for bar modules
   container = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
 
-  // Temporary test widget
-  button = gtk_button_new_with_label("MyBar");
-
-  gtk_widget_set_size_request(button, -1, 24);
-
-  gtk_box_append(GTK_BOX(container), button);
+  // Clock module
+  clock = clock_create();
+  gtk_box_append(GTK_BOX(container), clock);
 
   gtk_window_set_child(GTK_WINDOW(window), container);
 
