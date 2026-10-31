@@ -1,3 +1,8 @@
-compile_flags.txt
+# Compiled executable
+/mybar
 
-mybar
+# Build output
+/build/
+
+# Local configuration
+/compile_flags.txt
