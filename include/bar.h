@@ -3,6 +3,6 @@
 
 #include <gtk/gtk.h>
 
-GtkWidget *bar_create(GtkApplication *app);
+GtkWidget *bar_create(GtkApplication *app, GdkMonitor *monitor);
 
 #endif
