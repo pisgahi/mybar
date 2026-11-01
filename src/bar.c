@@ -1,5 +1,6 @@
 #include "bar.h"
 #include "modules/clock.h"
+#include "modules/memory.h"
 #include <gtk4-layer-shell.h>
 
 static void load_css(void) {
@@ -19,6 +20,7 @@ static void load_css(void) {
 GtkWidget *bar_create(GtkApplication *app) {
   GtkWidget *window;
   GtkWidget *container;
+  GtkWidget *memory;
   GtkWidget *clock;
 
   window = gtk_application_window_new(app);
@@ -48,10 +50,16 @@ GtkWidget *bar_create(GtkApplication *app) {
 
   // Configure window
   gtk_window_set_title(GTK_WINDOW(window), "MyBar");
-  gtk_window_set_default_size(GTK_WINDOW(window), -1, 16);
+  gtk_window_set_default_size(GTK_WINDOW(window), -1, 24);
 
   // Main container for bar modules
   container = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  // Align the container to the right side of the window
+  gtk_widget_set_halign(container, GTK_ALIGN_END);
+
+  // Memory module
+  memory = ram_info_widget();
+  gtk_box_append(GTK_BOX(container), memory);
 
   // Clock module
   clock = clock_create();
