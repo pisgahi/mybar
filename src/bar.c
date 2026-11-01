@@ -52,20 +52,27 @@ GtkWidget *bar_create(GtkApplication *app, GdkMonitor *monitor) {
   gtk_window_set_title(GTK_WINDOW(window), "MyBar");
   gtk_window_set_default_size(GTK_WINDOW(window), -1, 24);
 
-  GtkWidget *container = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-
-  gtk_widget_set_halign(container, GTK_ALIGN_END);
+  /* make two separate containers so workspaces go left and stuff goes right */
+  GtkWidget *left_side_container = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  GtkWidget *right_side_container = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
 
   /* Each bar receives the connector name of its own monitor. */
-  gtk_box_append(GTK_BOX(container), workspace_create(output));
+  gtk_box_append(GTK_BOX(left_side_container), workspace_create(output));
 
+  /* throw memory and clock into the right side container */
   GtkWidget *memory = ram_info_widget();
-  gtk_box_append(GTK_BOX(container), memory);
+  gtk_box_append(GTK_BOX(right_side_container), memory);
 
   GtkWidget *clock = clock_create();
-  gtk_box_append(GTK_BOX(container), clock);
+  gtk_box_append(GTK_BOX(right_side_container), clock);
 
-  gtk_window_set_child(GTK_WINDOW(window), container);
+  /* use center box to actually split them left and right on the bar */
+  GtkWidget *main_box = gtk_center_box_new();
+  gtk_center_box_set_start_widget(GTK_CENTER_BOX(main_box),
+                                  left_side_container);
+  gtk_center_box_set_end_widget(GTK_CENTER_BOX(main_box), right_side_container);
+
+  gtk_window_set_child(GTK_WINDOW(window), main_box);
 
   load_css();
 
