@@ -64,10 +64,13 @@ GtkWidget *bar_create(GtkApplication *app, GdkMonitor *monitor) {
   gtk_box_append(GTK_BOX(right_side_container), memory);
 
   GtkWidget *clock = clock_create();
+  gtk_label_set_ellipsize(GTK_LABEL(clock), PANGO_ELLIPSIZE_END);
+  gtk_label_set_max_width_chars(GTK_LABEL(clock), 20);
   gtk_box_append(GTK_BOX(right_side_container), clock);
 
   /* use center box to actually split them left and right on the bar */
   GtkWidget *main_box = gtk_center_box_new();
+
   gtk_center_box_set_start_widget(GTK_CENTER_BOX(main_box),
                                   left_side_container);
   gtk_center_box_set_end_widget(GTK_CENTER_BOX(main_box), right_side_container);
