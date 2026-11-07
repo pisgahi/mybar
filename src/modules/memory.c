@@ -30,21 +30,41 @@ static void get_mem_info_proc(double *total_gb, double *used_gb) {
   *used_gb = *total_gb - avail_gb;
 }
 
-GtkWidget *ram_info_widget(void) {
-  GtkWidget *label = gtk_label_new(NULL);
-
+// Update the memory label with the latest values
+static void update_mem_label(GtkLabel *label) {
   double total_ram = 0.0;
   double used_ram = 0.0;
 
-  // 1. Fetch RAM info using procfs calculation matching Waybar
   get_mem_info_proc(&total_ram, &used_ram);
 
-  // 2. Format the text string with 1 decimal places using GiB
   gchar *text = g_strdup_printf("%.1f GiB / %.1f GiB", used_ram, total_ram);
 
-  // 3. Apply text to the label and free temporary string
-  gtk_label_set_text(GTK_LABEL(label), text);
+  gtk_label_set_text(label, text);
   g_free(text);
+}
+
+static gboolean update_memory(gpointer user_data) {
+  update_mem_label(GTK_LABEL(user_data));
+
+  return G_SOURCE_CONTINUE;
+}
+
+static void remove_memory_timer(gpointer data, GObject *object) {
+  guint source_id = GPOINTER_TO_UINT(data);
+  g_source_remove(source_id);
+}
+
+GtkWidget *ram_info_widget(void) {
+  GtkWidget *label = gtk_label_new(NULL);
+
+  // Set the initial memory information
+  update_mem_label(GTK_LABEL(label));
+
+  // Refresh memory information every 2 seconds
+  guint source_id = g_timeout_add_seconds(2, update_memory, label);
+
+  g_object_weak_ref(G_OBJECT(label), remove_memory_timer,
+                    GUINT_TO_POINTER(source_id));
 
   return label;
 }
