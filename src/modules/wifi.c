@@ -90,9 +90,9 @@ static void update_wifi_label(GtkLabel *label) {
   int status = get_wifi_status();
 
   if (status == 1)
-    gtk_label_set_text(label, "Connected");
+    gtk_label_set_text(label, "󰖩");
   else if (status == 0)
-    gtk_label_set_text(label, "Disconnected");
+    gtk_label_set_text(label, "󰖪");
   else
     gtk_label_set_text(label, "Unavailable");
 }

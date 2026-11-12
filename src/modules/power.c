@@ -63,7 +63,7 @@ static void update_power_label(GtkLabel *label) {
   if (percentage < 0)
     snprintf(text, sizeof(text), "N/A");
   else
-    snprintf(text, sizeof(text), "%d%%", percentage);
+    snprintf(text, sizeof(text), "󰁹 %d%%", percentage);
 
   gtk_label_set_text(label, text);
 }

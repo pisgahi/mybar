@@ -81,7 +81,7 @@ static gboolean update_volume(gpointer user_data) {
   if (volume < 0)
     snprintf(text, sizeof(text), "N/A");
   else
-    snprintf(text, sizeof(text), "%d%%", volume);
+    snprintf(text, sizeof(text), " %d%%", volume);
 
   gtk_label_set_text(state->label, text);
 
