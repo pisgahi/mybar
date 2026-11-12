@@ -40,7 +40,7 @@ static void update_mem_label(GtkLabel *label) {
   // Below is for show total used/available
   //  gchar *text = g_strdup_printf("%.1f GiB / %.1f GiB", used_ram, total_ram);
 
-  gchar *text = g_strdup_printf("󰍛 %.1fGiB", used_ram, total_ram);
+  gchar *text = g_strdup_printf("󰍛 %.1fGiB", used_ram);
 
   gtk_label_set_text(label, text);
   g_free(text);

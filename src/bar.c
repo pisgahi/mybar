@@ -56,8 +56,8 @@ GtkWidget *bar_create(GtkApplication *app, GdkMonitor *monitor) {
   gtk_window_set_default_size(GTK_WINDOW(window), -1, 24);
 
   /* make two separate containers so workspaces go left and stuff goes right */
-  GtkWidget *left_side_container = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
-  GtkWidget *right_side_container = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  GtkWidget *left_side_container = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+  GtkWidget *right_side_container = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
 
   /* Each bar receives the connector name of its own monitor. */
   gtk_box_append(GTK_BOX(left_side_container), workspace_create(output));
@@ -73,9 +73,12 @@ GtkWidget *bar_create(GtkApplication *app, GdkMonitor *monitor) {
   gtk_box_append(GTK_BOX(right_side_container), wifi);
 
   GtkWidget *power = power_create();
+  gtk_widget_set_margin_start(power, 6);
   gtk_box_append(GTK_BOX(right_side_container), power);
 
   GtkWidget *clock = clock_create();
+  gtk_widget_set_margin_start(clock, 6);
+  gtk_widget_set_margin_end(clock, 8);
   gtk_label_set_ellipsize(GTK_LABEL(clock), PANGO_ELLIPSIZE_END);
   gtk_label_set_max_width_chars(GTK_LABEL(clock), 20);
   gtk_box_append(GTK_BOX(right_side_container), clock);
