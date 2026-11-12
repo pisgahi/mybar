@@ -1,6 +1,7 @@
 #include "modules/workspace.h"
 
 #include <errno.h>
+#include <fcntl.h>
 #include <glib-unix.h>
 #include <json-glib/json-glib.h>
 #include <stdint.h>
@@ -23,9 +24,19 @@ typedef struct {
 } Workspace;
 
 typedef struct {
+  guint64 id;
+  guint64 workspace_id;
+  gboolean has_workspace;
+  char *title;
+} WindowInfo;
+
+typedef struct {
   GtkWidget *box;
   GArray *workspaces;
+  GArray *windows;
   char *bar_output;
+  guint64 focused_window_id;
+  gboolean has_focused_window;
   int socket_fd;
   guint source_id;
   char line[LINE_SIZE];
@@ -55,12 +66,33 @@ static void clear_workspaces(WorkspaceState *state) {
   g_array_set_size(state->workspaces, 0);
 }
 
+static void clear_windows(WorkspaceState *state) {
+  for (guint i = 0; i < state->windows->len; i++) {
+    WindowInfo *window = &g_array_index(state->windows, WindowInfo, i);
+
+    g_free(window->title);
+  }
+
+  g_array_set_size(state->windows, 0);
+}
+
 static Workspace *find_workspace(WorkspaceState *state, guint64 id) {
   for (guint i = 0; i < state->workspaces->len; i++) {
     Workspace *workspace = &g_array_index(state->workspaces, Workspace, i);
 
     if (workspace->id == id)
       return workspace;
+  }
+
+  return NULL;
+}
+
+static WindowInfo *find_window(WorkspaceState *state, guint64 id) {
+  for (guint i = 0; i < state->windows->len; i++) {
+    WindowInfo *window = &g_array_index(state->windows, WindowInfo, i);
+
+    if (window->id == id)
+      return window;
   }
 
   return NULL;
@@ -183,6 +215,26 @@ static void refresh_workspaces(WorkspaceState *state) {
 
     gtk_box_append(GTK_BOX(state->box), button);
   }
+
+  /* Show the title only on the output containing the focused window. */
+  if (state->has_focused_window) {
+    WindowInfo *window = find_window(state, state->focused_window_id);
+
+    if (window != NULL && window->has_workspace && window->title != NULL) {
+      Workspace *workspace = find_workspace(state, window->workspace_id);
+
+      if (workspace != NULL &&
+          g_strcmp0(workspace->output, state->bar_output) == 0) {
+        GtkWidget *title = gtk_label_new(window->title);
+
+        gtk_widget_add_css_class(title, "window-title");
+        gtk_label_set_ellipsize(GTK_LABEL(title), PANGO_ELLIPSIZE_END);
+        gtk_label_set_max_width_chars(GTK_LABEL(title), 40);
+
+        gtk_box_append(GTK_BOX(state->box), title);
+      }
+    }
+  }
 }
 
 /*
@@ -256,6 +308,105 @@ static void handle_workspace_activated(WorkspaceState *state,
   refresh_workspaces(state);
 }
 
+static void update_window(WorkspaceState *state, JsonObject *object) {
+  guint64 id = (guint64)json_object_get_int_member(object, "id");
+
+  WindowInfo *window = find_window(state, id);
+
+  if (window == NULL) {
+    WindowInfo new_window = {0};
+    new_window.id = id;
+
+    g_array_append_val(state->windows, new_window);
+
+    window =
+        &g_array_index(state->windows, WindowInfo, state->windows->len - 1);
+  }
+
+  g_free(window->title);
+  window->title = NULL;
+  window->has_workspace = FALSE;
+
+  if (json_object_has_member(object, "title") &&
+      !JSON_NODE_HOLDS_NULL(json_object_get_member(object, "title"))) {
+    window->title = g_strdup(json_object_get_string_member(object, "title"));
+  }
+
+  if (json_object_has_member(object, "workspace_id") &&
+      !JSON_NODE_HOLDS_NULL(json_object_get_member(object, "workspace_id"))) {
+    window->workspace_id =
+        (guint64)json_object_get_int_member(object, "workspace_id");
+    window->has_workspace = TRUE;
+  }
+
+  if (json_object_get_boolean_member(object, "is_focused")) {
+    state->focused_window_id = id;
+    state->has_focused_window = TRUE;
+  }
+}
+
+static void handle_windows_changed(WorkspaceState *state, JsonObject *event) {
+  JsonArray *windows = json_object_get_array_member(event, "windows");
+
+  if (windows == NULL)
+    return;
+
+  clear_windows(state);
+  state->has_focused_window = FALSE;
+
+  for (guint i = 0; i < json_array_get_length(windows); i++) {
+    JsonObject *object = json_array_get_object_element(windows, i);
+
+    if (object != NULL)
+      update_window(state, object);
+  }
+
+  refresh_workspaces(state);
+}
+
+static void handle_window_opened_or_changed(WorkspaceState *state,
+                                            JsonObject *event) {
+  JsonObject *window = json_object_get_object_member(event, "window");
+
+  if (window == NULL)
+    return;
+
+  update_window(state, window);
+  refresh_workspaces(state);
+}
+
+static void handle_window_focus_changed(WorkspaceState *state,
+                                        JsonObject *event) {
+  if (!json_object_has_member(event, "id") ||
+      JSON_NODE_HOLDS_NULL(json_object_get_member(event, "id"))) {
+    state->has_focused_window = FALSE;
+  } else {
+    state->focused_window_id = (guint64)json_object_get_int_member(event, "id");
+    state->has_focused_window = TRUE;
+  }
+
+  refresh_workspaces(state);
+}
+
+static void handle_window_closed(WorkspaceState *state, JsonObject *event) {
+  guint64 id = (guint64)json_object_get_int_member(event, "id");
+
+  for (guint i = 0; i < state->windows->len; i++) {
+    WindowInfo *window = &g_array_index(state->windows, WindowInfo, i);
+
+    if (window->id == id) {
+      g_free(window->title);
+      g_array_remove_index(state->windows, i);
+      break;
+    }
+  }
+
+  if (state->has_focused_window && state->focused_window_id == id)
+    state->has_focused_window = FALSE;
+
+  refresh_workspaces(state);
+}
+
 static void handle_event(WorkspaceState *state, const char *line) {
   JsonParser *parser = json_parser_new();
   GError *error = NULL;
@@ -282,6 +433,18 @@ static void handle_event(WorkspaceState *state, const char *line) {
   } else if (json_object_has_member(object, "WorkspaceActivated")) {
     handle_workspace_activated(
         state, json_object_get_object_member(object, "WorkspaceActivated"));
+  } else if (json_object_has_member(object, "WindowsChanged")) {
+    handle_windows_changed(
+        state, json_object_get_object_member(object, "WindowsChanged"));
+  } else if (json_object_has_member(object, "WindowOpenedOrChanged")) {
+    handle_window_opened_or_changed(
+        state, json_object_get_object_member(object, "WindowOpenedOrChanged"));
+  } else if (json_object_has_member(object, "WindowFocusChanged")) {
+    handle_window_focus_changed(
+        state, json_object_get_object_member(object, "WindowFocusChanged"));
+  } else if (json_object_has_member(object, "WindowClosed")) {
+    handle_window_closed(state,
+                         json_object_get_object_member(object, "WindowClosed"));
   }
 
   g_object_unref(parser);
@@ -359,7 +522,11 @@ static void destroy_workspace_state(gpointer user_data, GObject *object) {
     close(state->socket_fd);
 
   clear_workspaces(state);
+  clear_windows(state);
+
   g_array_free(state->workspaces, TRUE);
+  g_array_free(state->windows, TRUE);
+
   g_free(state->bar_output);
   g_free(state);
 }
@@ -374,6 +541,7 @@ GtkWidget *workspace_create(const char *output) {
 
   state->box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
   state->workspaces = g_array_new(FALSE, FALSE, sizeof(Workspace));
+  state->windows = g_array_new(FALSE, FALSE, sizeof(WindowInfo));
   state->bar_output = g_strdup(output);
   state->socket_fd = -1;
 
