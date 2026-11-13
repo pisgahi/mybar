@@ -268,7 +268,8 @@ static void tray_add_item(TrayState *state, const char *registered_item) {
 
   gtk_widget_add_controller(button, GTK_EVENT_CONTROLLER(gesture));
 
-  gtk_box_append(GTK_BOX(state->box), button);
+  /* Add new tray icons to the left of existing icons. */
+  gtk_box_prepend(GTK_BOX(state->box), button);
 
   g_variant_unref(properties);
 }
