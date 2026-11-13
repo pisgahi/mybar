@@ -65,6 +65,8 @@ GtkWidget *bar_create(GtkApplication *app, GdkMonitor *monitor) {
 
   /* throw memory and clock into the right side container */
   GtkWidget *tray = tray_create();
+  gtk_widget_set_margin_start(tray, 6);
+  gtk_widget_set_margin_end(tray, 8);
   gtk_box_append(GTK_BOX(right_side_container), tray);
 
   GtkWidget *volume = volume_create();
