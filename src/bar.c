@@ -3,6 +3,7 @@
 #include "modules/clock.h"
 #include "modules/memory.h"
 #include "modules/power.h"
+#include "modules/tray.h"
 #include "modules/volume.h"
 #include "modules/wifi.h"
 #include "modules/workspace.h"
@@ -63,11 +64,14 @@ GtkWidget *bar_create(GtkApplication *app, GdkMonitor *monitor) {
   gtk_box_append(GTK_BOX(left_side_container), workspace_create(output));
 
   /* throw memory and clock into the right side container */
-  GtkWidget *memory = ram_info_widget();
-  gtk_box_append(GTK_BOX(right_side_container), memory);
+  GtkWidget *tray = tray_create();
+  gtk_box_append(GTK_BOX(right_side_container), tray);
 
   GtkWidget *volume = volume_create();
   gtk_box_append(GTK_BOX(right_side_container), volume);
+
+  GtkWidget *memory = ram_info_widget();
+  gtk_box_append(GTK_BOX(right_side_container), memory);
 
   GtkWidget *wifi = wifi_create();
   gtk_box_append(GTK_BOX(right_side_container), wifi);
