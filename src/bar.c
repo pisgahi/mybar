@@ -54,37 +54,40 @@ GtkWidget *bar_create(GtkApplication *app, GdkMonitor *monitor) {
   gtk_layer_set_namespace(GTK_WINDOW(window), "mybar");
 
   gtk_window_set_title(GTK_WINDOW(window), "MyBar");
-  gtk_window_set_default_size(GTK_WINDOW(window), -1, 24);
+  gtk_window_set_default_size(GTK_WINDOW(window), -1, 26);
 
   /* make two separate containers so workspaces go left and stuff goes right */
-  GtkWidget *left_side_container = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
-  GtkWidget *right_side_container = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+  GtkWidget *left_side_container = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
+  GtkWidget *right_side_container = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
 
   /* Each bar receives the connector name of its own monitor. */
-  gtk_box_append(GTK_BOX(left_side_container), workspace_create(output));
+  GtkWidget *workspaces = workspace_create(output);
+  gtk_widget_add_css_class(workspaces, "workspaces");
+  gtk_box_append(GTK_BOX(left_side_container), workspaces);
 
   /* throw memory and clock into the right side container */
   GtkWidget *tray = tray_create();
-  gtk_widget_set_margin_start(tray, 6);
-  gtk_widget_set_margin_end(tray, 8);
+  gtk_widget_add_css_class(tray, "tray");
   gtk_box_append(GTK_BOX(right_side_container), tray);
 
   GtkWidget *volume = volume_create();
+  gtk_widget_add_css_class(volume, "volume");
   gtk_box_append(GTK_BOX(right_side_container), volume);
 
   GtkWidget *memory = ram_info_widget();
+  gtk_widget_add_css_class(memory, "memory");
   gtk_box_append(GTK_BOX(right_side_container), memory);
 
   GtkWidget *wifi = wifi_create();
+  gtk_widget_add_css_class(wifi, "network");
   gtk_box_append(GTK_BOX(right_side_container), wifi);
 
   GtkWidget *power = power_create();
-  gtk_widget_set_margin_start(power, 6);
+  gtk_widget_add_css_class(power, "battery");
   gtk_box_append(GTK_BOX(right_side_container), power);
 
   GtkWidget *clock = clock_create();
-  gtk_widget_set_margin_start(clock, 6);
-  gtk_widget_set_margin_end(clock, 8);
+  gtk_widget_add_css_class(clock, "clock");
   gtk_label_set_ellipsize(GTK_LABEL(clock), PANGO_ELLIPSIZE_END);
   gtk_label_set_max_width_chars(GTK_LABEL(clock), 20);
   gtk_box_append(GTK_BOX(right_side_container), clock);
