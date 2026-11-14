@@ -7,52 +7,29 @@ window {
     font-weight: 500;
 }
 
-/* Bar containers */
-centerbox {
-    background-color: #000000;
-}
-
-.workspaces,
-.tray,
-.volume,
-.memory,
-.network,
-.battery,
-.clock {
-    background: transparent;
-    border: none;
-    box-shadow: none;
-}
-
-/* General button styling */
-button {
-    padding: 0;
-    margin: 0;
-    min-height: 0;
-    min-width: 0;
-    border: none;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-    color: #c6d0f5;
-}
-
-button:hover {
-    background-color: rgba(153, 209, 219, 0.1);
-}
-
-button label,
-label {
-    font-family: "JetBrainsMono Nerd Font", "SF Pro Text", "Inter", sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    color: #c6d0f5;
-}
-
 /* Workspace styling */
 .workspaces {
     padding: 0;
     margin-left: 4px;
+}
+
+.workspaces button {
+    padding: 1px 9px;
+    margin: 2px 1px;
+    min-width: 15px;
+    min-height: 0;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    box-shadow: none;
+    color: #c6d0f5;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.workspaces button:hover {
+    background: transparent;
+    box-shadow: none;
 }
 
 .workspace,
@@ -86,6 +63,8 @@ label {
     padding: 1px 5px;
     margin: 2px 0;
     color: #c6d0f5;
+    font-family: inherit;
+    font-size: 13px;
 }
 
 /* Memory */
@@ -109,6 +88,8 @@ label {
     margin: 2px 16px 2px 6px;
     border-radius: 6px;
     color: #c6d0f5;
+    font-family: inherit;
+    font-size: 13px;
     font-weight: 500;
 }
 
@@ -124,8 +105,12 @@ label {
 .tray button {
     padding: 1px 4px;
     margin: 2px 0;
+    min-height: 0;
+    min-width: 0;
+    border: none;
     border-radius: 4px;
     background: transparent;
+    box-shadow: none;
 }
 
 .tray button:hover {
@@ -134,17 +119,4 @@ label {
 
 .tray button image {
     -gtk-icon-size: 16px;
-}
-
-/* Tooltip Styles */
-tooltip {
-    background-color: #1a1b26;
-    color: #dddddd;
-    padding: 5px 12px;
-    margin: 5px 0;
-    border-radius: 6px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-    font-family: "JetBrainsMono Nerd Font", "SF Pro Text", "Inter", sans-serif;
-    font-size: 12px;
 }
