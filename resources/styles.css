@@ -13,7 +13,8 @@ window {
     margin-left: 4px;
 }
 
-.workspaces button {
+.workspace,
+.workspace-active {
     padding: 1px 9px;
     margin: 2px 1px;
     min-width: 15px;
@@ -25,23 +26,6 @@ window {
     color: #c6d0f5;
     font-family: inherit;
     font-size: 13px;
-}
-
-.workspaces button:hover {
-    background: transparent;
-    box-shadow: none;
-}
-
-.workspace,
-.workspace-active {
-    padding: 1px 9px;
-    margin: 2px 1px;
-    min-width: 15px;
-    min-height: 0;
-    border: none;
-    border-radius: 5px;
-    background: transparent;
-    color: #c6d0f5;
 }
 
 .workspace:hover {
