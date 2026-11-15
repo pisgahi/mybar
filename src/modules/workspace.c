@@ -216,23 +216,18 @@ static void refresh_workspaces(WorkspaceState *state) {
     gtk_box_append(GTK_BOX(state->box), button);
   }
 
-  /* Show the title only on the output containing the focused window. */
+  /* Show the focused window title on every monitor. */
   if (state->has_focused_window) {
     WindowInfo *window = find_window(state, state->focused_window_id);
 
-    if (window != NULL && window->has_workspace && window->title != NULL) {
-      Workspace *workspace = find_workspace(state, window->workspace_id);
+    if (window != NULL && window->title != NULL) {
+      GtkWidget *title = gtk_label_new(window->title);
 
-      if (workspace != NULL &&
-          g_strcmp0(workspace->output, state->bar_output) == 0) {
-        GtkWidget *title = gtk_label_new(window->title);
+      gtk_widget_add_css_class(title, "window-title");
+      gtk_label_set_ellipsize(GTK_LABEL(title), PANGO_ELLIPSIZE_END);
+      gtk_label_set_max_width_chars(GTK_LABEL(title), 40);
 
-        gtk_widget_add_css_class(title, "window-title");
-        gtk_label_set_ellipsize(GTK_LABEL(title), PANGO_ELLIPSIZE_END);
-        gtk_label_set_max_width_chars(GTK_LABEL(title), 40);
-
-        gtk_box_append(GTK_BOX(state->box), title);
-      }
+      gtk_box_append(GTK_BOX(state->box), title);
     }
   }
 }
