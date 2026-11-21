@@ -61,6 +61,11 @@ GtkWidget *bar_create(GtkApplication *app, GdkMonitor *monitor) {
   GtkWidget *left_side_container = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
   GtkWidget *right_side_container = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
 
+  // Add the icon to the left side of the bar
+  GtkWidget *distro_icon = gtk_label_new("");
+  gtk_widget_add_css_class(distro_icon, "distro-icon");
+  gtk_box_append(GTK_BOX(left_side_container), distro_icon);
+
   /* Each bar receives the connector name of its own monitor. */
   GtkWidget *workspaces = workspace_create(output);
   gtk_widget_add_css_class(workspaces, "workspaces");
