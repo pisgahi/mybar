@@ -48,9 +48,11 @@ mybar/
 │       └── tray.c
 ├── resources/
 │   └── styles.css
+├── screenshots/
+│   └── mybar.png
 ├── compile_flags.txt
-└── mybar
-```
+├── README.md
+└── mybar```
 
 ### How it works
 
