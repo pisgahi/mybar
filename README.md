@@ -1,7 +1,5 @@
 # MyBar
 
-## Screenshot
-
 ![MyBar](screenshots/mybar.png)
 
 MyBar is a custom status bar written in C using GTK4 and gtk4-layer-shell. I'm building it as a lightweight alternative to Waybar for my Arch Linux setup running Niri.
