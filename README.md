@@ -52,7 +52,8 @@ mybar/
 │   └── mybar.png
 ├── compile_flags.txt
 ├── README.md
-└── mybar```
+└── mybar
+```
 
 ### How it works
 
